@@ -8,6 +8,7 @@ import RemoveFromFavoritesButton from "@/components/buttons/RemoveFromFavoritesB
 import DeleteListingButton from "@/components/buttons/DeleteListingButton";
 import { toggleListingStatus } from "@/lib/actions";
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import type { ListingWithCategory } from "@/lib/data";
 
 type ListingWithStatus = ListingWithCategory & {
@@ -25,12 +26,14 @@ export default function UserListingsGrid({
   isFavoritesView = false,
   showStatus = false,
 }: UserListingsGridProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const handleToggleStatus = (listingId: string, currentStatus: string) => {
     const newStatus = currentStatus === "ACTIVE" ? "HIDDEN" : "ACTIVE";
-    startTransition(() => {
-      toggleListingStatus(listingId, newStatus as "ACTIVE" | "HIDDEN" | "SOLD");
+    startTransition(async () => {
+      await toggleListingStatus(listingId, newStatus);
+      router.refresh();
     });
   };
 

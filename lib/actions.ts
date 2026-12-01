@@ -35,16 +35,20 @@ export async function updateProfile(
 export async function deleteListing(listingId: string) {
   const user = await getAuthenticatedUser();
 
-  await prisma.image.deleteMany({
-    where: { listingId },
+  const listing = await prisma.listing.findFirst({
+    where: { id: listingId, authorId: user.id },
+    select: { id: true },
   });
 
-  return await prisma.listing.delete({
-    where: {
-      id: listingId,
-      authorId: user.id,
-    },
-  });
+  if (!listing) throw new Error("Listing not found or not authorized");
+
+  // Remove dependent rows first, otherwise foreign keys block the delete
+  await prisma.$transaction([
+    prisma.favorite.deleteMany({ where: { listingId } }),
+    prisma.listingView.deleteMany({ where: { listingId } }),
+    prisma.image.deleteMany({ where: { listingId } }),
+    prisma.listing.delete({ where: { id: listingId } }),
+  ]);
 }
 
 export async function createListing(
