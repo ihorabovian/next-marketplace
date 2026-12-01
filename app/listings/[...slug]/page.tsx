@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { getCategoryListings, getListingById } from "@/lib/data";
 import ListingSection from "@/components/sections/ListingSection";
 import ListingPageSection from "@/components/sections/ListingPage";
@@ -14,8 +14,8 @@ export default async function ListingRoutePage({
 
   // Case 1: Listing detail page (/listings/autos/cars-trucks/abc123)
   if (third) {
-    const user = await getAuthenticatedUser();
-    const currentUserId = user?.id || null;
+    const session = await getSession();
+    const currentUserId = session?.user?.userId ?? null;
 
     const listing = await getListingById(third, second, currentUserId);
 
@@ -40,8 +40,8 @@ export default async function ListingRoutePage({
     }
 
     // Not a subcategory — treat it as a listing id under categorySlug
-    const user = await getAuthenticatedUser();
-    const currentUserId = user?.id || null;
+    const session = await getSession();
+    const currentUserId = session?.user?.userId ?? null;
 
     const listing = await getListingById(second, categorySlug, currentUserId);
 
